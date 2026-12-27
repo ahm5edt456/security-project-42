@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#F6F4EE" />
+    <title>Origin Validation Error - IWSS</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Primary navigation">
+        <a class="brand" href="../index.html" aria-label="IWSS home">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+            </svg>
+          </span>
+          <span class="brand-name">IWSS</span>
+          <span class="brand-meta">Interactive Web Security Sandbox</span>
+        </a>
+
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="clickjacking.html">Clickjacking</a>
+          <a href="origin-validation.html" class="here"
+             aria-current="page">Origin Validation</a>
+          <a href="prototype-pollution.html">Prototype Pollution</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="lab lab-page origin-page">
+      <div class="lab-heading">
+        <span class="eyebrow">Security lab / Origin validation</span>
+
+        <h1>Origin Validation Error</h1>
+
+        <p class="tag">
+          CWE-346 &middot; OWASP A07:2021 Identification and Authentication Failures
+        </p>
+
+        <p class="lab-lead">
+          When a page uses postMessage(), any open website can send it
+          data. If your code does not check who sent the message
+          (event.origin), a bad site can trick your app into moving
+          money or changing settings for the visitor.
+        </p>
+      </div>
+        <section class="lab-block" id="why-it-matters">
+
+          <div class="section-header">
+            <span class="eyebrow">Real-world impact</span>
+            <h2>Why it matters</h2>
+          </div>
+            <p>
+              If a page trusts any sender on <code>postMessage</code>, a
+              malicious site can trigger actions or send fake data on behalf
+              of the visitor.
+            </p>
+            <p>
+              <b>Real example (Slack):</b> a security researcher at Detectify
+              found that Slack's call window did not check who sent its
+              <code>postMessage</code> messages. In a proof of concept, a
+              malicious page made a victim's Slack hand over its access token.
+              One missing check was enough.
+            </p>
+
+        </section>
+
+      <div class="lab-layout">
+        <div class="lab-content">
+          <section class="card origin-playground" id="try-it">
+
+            <div class="playground-heading">
+              <div>
+                <span class="eyebrow">Vulnerability discovery</span>
+                <h2>See how the attack happens</h2>
+              </div>
+
+              <div class="sw">
+                <button data-mode="vulnerable" class="on">
+                  Vulnerable
+                </button>
+                <button data-mode="fixed">
+                  Fixed
+                </button>
+              </div>
+            </div>
+
+            <div class="origin-stage">
+              <div class="origin-panel origin-senders">
+                <p class="panel-title">Senders (Simulated postMessage)</p>
+
+                <button class="atk" data-payload="trusted">
+                  Trusted site (app.iwss.example) · Send $50
+                </button>
+
+                <button class="atk" data-payload="evil">
+                  Untrusted site (evil.example) · Send $500
+                </button>
+
+                <button class="atk" data-payload="malformed">
+                  Trusted site · Bad amount ("lots")
+                </button>
+              </div>
+
+              <div class="origin-panel origin-receiver">
+                <div class="receiver-top">
+                  <span class="panel-title">Receiving App</span>
+                  <div class="balance-box">
+                    Balance: <b>$<span id="balance">1000</span></b>
+                  </div>
+                </div>
+
+                <p class="log-heading">Activity log</p>
+                <div id="log" class="single-log" aria-live="polite"></div>
+                <div class="receiver-actions">
+                  <button data-reset>Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="out" class="out" aria-live="polite"></div>
+
+
+          </section>
+
+          <section class="lab-block" id="vulnerable-code">
+
+            <div class="section-header">
+              <span class="eyebrow">Code analysis</span>
+              <h2>The vulnerable code</h2>
+            </div>
+
+            <div class="code-shell vuln">
+              <div class="code-toolbar">
+                <span>
+                  <span class="dots">
+                    <i></i><i></i><i></i>
+                  </span>
+                  VULNERABLE CODE · JavaScript
+                </span>
+
+                <button class="code-copy" type="button"
+                  aria-label="Copy vulnerable code">
+                  Copy code
+                </button>
+              </div>
+
+              <pre data-hl="3, 4">
+let balance = 1000;
+window.addEventListener('message', (event) => {
+  // No check on event.origin before trusting the message
+  const message = event.data;
+  balance -= message.amount;
+  render();
+});
+function render() {
+  document.getElementById('balance').textContent = balance;
+}</pre>
+            </div>
+
+            <p>
+              The listener reads event.data right away without checking
+              event.origin. Any other website can send a message and
+              lower the user's balance.
+            </p>
+
+          </section>
+
+          <section class="lab-block" id="the-fix">
+
+            <div class="section-header">
+              <span class="eyebrow">Remediation</span>
+              <h2>The fixed code</h2>
+            </div>
+
+            <div class="code-shell safe">
+              <div class="code-toolbar">
+                <span>
+                  <span class="dots">
+                    <i></i><i></i><i></i>
+                  </span>
+                  SECURE CODE · JavaScript
+                </span>
+
+                <button class="code-copy" type="button"
+                  aria-label="Copy secure code">
+                  Copy code
+                </button>
+              </div>
+
+              <pre class="fix" data-hl="4">
+const ALLOWED_ORIGINS = ['https://app.iwss.example'];
+let balance = 1000;
+window.addEventListener('message', (event) => {
+  if (!ALLOWED_ORIGINS.includes(event.origin)) return;
+  const m = event.data;
+  const valid = m && m.type === 'transfer' &&
+    Number.isFinite(m.amount) && m.amount > 0 && m.amount <= balance;
+  if (!valid) return;
+  balance -= m.amount;
+  render();
+});</pre>
+            </div>
+
+            <p>
+              The code checks event.origin against an exact list of
+              trusted sites and makes sure the transfer amount is a
+              valid positive number before changing the balance.
+            </p>
+
+          </section>
+
+          <section class="lab-block" id="sources">
+
+            <div class="section-header">
+              <span class="eyebrow">References</span>
+              <h2>Sources</h2>
+            </div>
+
+            <ul class="sources">
+              <li>
+                <a href="https://cwe.mitre.org/data/definitions/346.html">
+                  <em>MITRE CWE-346</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://owasp.org/Top10/2021/A07_2021-Identification_and_Authentication_Failures/">
+                  <em>OWASP Top 10: A07 Identification and Authentication Failures</em>
+                </a>
+              </li>
+              <li>
+                <a href="https://labs.detectify.com/news/hacking-slack-using-postmessage-and-websocket-reconnect-to-steal-your-precious-token">
+                  <em>Detectify: Hacking Slack using postMessage</em>
+                </a>
+              </li>
+              <li>
+                <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage">
+                  <em>MDN: window.postMessage security</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html">
+                  <em>OWASP HTML5 Security Cheat Sheet</em>
+                </a>
+              </li>
+            </ul>
+
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="foot">
+        <p class="footer-kicker">
+          42 Irbid · Cybersecurity Final Project · November 2026
+        </p>
+
+        <p>
+          <b>IWSS — Interactive Web Security Sandbox</b>
+        </p>
+
+        <p>
+          Team: raajloun, aal_ness, sal-fara, ahalshou, aabtah.
+        </p>
+
+        <p>
+          Educational simulations only. No real systems are targeted.
+        </p>
+      </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/origin-validation.js"></script>
+
+  </body>
+</html>

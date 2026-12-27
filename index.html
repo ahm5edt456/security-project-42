@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#F6F4EE" />
+  <meta name="description" content="IWSS — three safe, interactive web security labs where you see how vulnerabilities happen, read the broken code, and check the fix." />
+  <title>IWSS — Interactive Web Security Sandbox</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<header>
+  <nav aria-label="Primary navigation">
+    <a class="brand" href="index.html" aria-label="IWSS home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span>
+      <span class="brand-name">IWSS</span><span class="brand-meta">Interactive Web Security Sandbox</span>
+    </a>
+    <div class="links">
+      <a href="index.html" class="here" aria-current="page">Home</a>
+      <a href="labs/clickjacking.html">Clickjacking</a>
+      <a href="labs/origin-validation.html">Origin Validation</a>
+      <a href="labs/prototype-pollution.html">Prototype Pollution</a>
+    </div>
+  </nav>
+</header>
+<main class="home-main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <span class="eyebrow">Interactive web security sandbox</span>
+      <h1 id="hero-title">See how it breaks,<br /><em>then how it's fixed.</em></h1>
+      <p>Explore each vulnerability step by step: watch the attack happen, read the code that caused it, and check the safe fix.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#labs"><span aria-hidden="true">↗</span> Explore the labs</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-halo"></div>
+      <div class="art-screen">
+        <div class="art-screen-top"><span class="art-dot"></span><span class="art-dot"></span><span class="art-dot"></span></div>
+        <div class="art-screen-code"><div class="code-line c2"></div><div class="code-line c3"></div><div class="code-line c5"></div><div class="code-line c4"></div><div class="code-line c2"></div><div class="code-line c3"></div></div>
+      </div>
+      <div class="art-shield"><svg viewBox="0 0 110 128" fill="none"><path d="M55 4 102 24v38c0 30-19 48-47 62C27 110 8 92 8 62V24L55 4Z" style="fill:var(--primary);stroke:var(--primary-soft)" stroke-width="6"/><path d="M55 18 89 32v31c0 22-13 35-34 47-21-12-34-25-34-47V32l34-14Z" style="fill:var(--accent-soft)"/><rect x="38" y="58" width="34" height="29" rx="6" style="fill:var(--accent)"/><path d="M45 58v-9a10 10 0 0 1 20 0v9" style="stroke:var(--accent)" stroke-width="7"/><circle cx="55" cy="70" r="3" style="fill:var(--card)"/></svg></div>
+      <div class="art-spark code">&lt;/&gt;</div>
+      <div class="art-spark lock"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
+    </div>
+  </section>
+  <div id="labs" class="section-heading">
+    <div>
+      <span class="section-kicker">Explore and experiment</span>
+      <h2>Choose your security lab</h2>
+      <p>Three common web flaws, explained simply with live examples, broken code, and safe fixes.</p>
+    </div>
+    <span class="section-note">03 hands-on labs</span>
+  </div>
+  <section class="grid" aria-label="Security labs">
+    <article class="card lab-card" style="--lab-tint:var(--primary-soft);--lab-icon:var(--primary)" onclick="window.location.href='labs/clickjacking.html'">
+      <span class="lab-num">Lab 01 · Browser security</span>
+      <div class="lab-top">
+        <div class="lab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="3"/><path d="M3 9h18m-12 4 3 3 3-3"/></svg></div>
+        <h3>Clickjacking</h3>
+      </div>
+      <p>CWE-1021 — A hidden frame tricks a visitor into clicking a button for an action they did not intend.</p>
+      <div class="card-bottom">
+        <a class="round-arrow" href="labs/clickjacking.html" aria-label="Open Clickjacking lab">→</a>
+      </div>
+    </article>
+
+    <article class="card lab-card" style="--lab-tint:var(--accent-soft);--lab-icon:var(--accent-deep)" onclick="window.location.href='labs/origin-validation.html'">
+      <span class="lab-num">Lab 02 · Message security</span>
+      <div class="lab-top">
+        <div class="lab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="m7 10 5 4 5-4M9 3h6"/></svg></div>
+        <h3>Origin Validation</h3>
+      </div>
+      <p>CWE-346 — A page accepts postMessage data without checking event.origin, letting untrusted sites act.</p>
+      <div class="card-bottom">
+        <a class="round-arrow" href="labs/origin-validation.html" aria-label="Open Origin Validation lab">→</a>
+      </div>
+    </article>
+
+    <article class="card lab-card" style="--lab-tint:var(--bg-2);--lab-icon:var(--code)" onclick="window.location.href='labs/prototype-pollution.html'">
+      <span class="lab-num">Lab 03 · JavaScript security</span>
+      <div class="lab-top">
+        <div class="lab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M8 4v16M16 4v16M4 16h16"/><circle cx="12" cy="12" r="2"/></svg></div>
+        <h3>Prototype Pollution</h3>
+      </div>
+      <p>CWE-1321 — Unsafe object merging alters a shared prototype and gives other objects unexpected values.</p>
+      <div class="card-bottom">
+        <a class="round-arrow" href="labs/prototype-pollution.html" aria-label="Open Prototype Pollution lab">→</a>
+      </div>
+    </article>
+  </section>
+</main>
+<footer>
+  <div class="foot">
+    <p class="footer-kicker">42 Irbid · Cybersecurity Final Project · November 2026</p>
+    <p><b>IWSS — Interactive Web Security Sandbox</b></p>
+    <p>Team: raajloun, aal_ness, sal-fara, ahalshou, aabtah.</p>
+    <p>Educational simulations only. No real systems are targeted.</p>
+  </div>
+</footer>
+<script src="assets/js/ui.js"></script>
+</body>
+</html>

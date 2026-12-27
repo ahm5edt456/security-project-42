@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#F6F4EE" />
+    <title>Clickjacking - IWSS</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Primary navigation">
+        <a class="brand" href="../index.html" aria-label="IWSS home">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+            </svg>
+          </span>
+          <span class="brand-name">IWSS</span>
+          <span class="brand-meta">Interactive Web Security Sandbox</span>
+        </a>
+
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="clickjacking.html" class="here"
+             aria-current="page">Clickjacking</a>
+          <a href="origin-validation.html">Origin Validation</a>
+          <a href="prototype-pollution.html">Prototype Pollution</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="lab lab-page clickjacking-page">
+  
+      <div class="lab-heading">
+        <span class="eyebrow">Security lab / Clickjacking</span>
+
+        <h1>Clickjacking</h1>
+
+        <p class="tag">
+          CWE-1021 &middot; OWASP A04:2021 Insecure Design
+        </p>
+
+        <p class="lab-lead">
+          Clickjacking lets an attacker load your page invisibly under a
+          decoy button, so the visitor's click triggers an action they
+          never meant to perform. It works because the browser only
+          refuses to show a page inside another site if the server
+          tells it to, with a header.
+        </p>
+      </div>
+        <section class="lab-block" id="why-it-matters">
+
+            <div class="section-header">
+              <span class="eyebrow">Real-world impact</span>
+              <h2>Why it matters</h2>
+            </div>
+
+            <p>
+              One hidden click can delete an account, change a setting, or
+              approve a payment, because it runs inside the visitor's
+              logged-in session.
+            </p>
+            <p>
+              <b>Real incident (February 2009):</b> a page spread across
+              Twitter this way. It placed Twitter's own page in an invisible
+              iframe over a "Don't Click" button, so each click posted the
+              link from the visitor's account. Twitter said the harm was
+              limited to reposting and released a fix, but the first fix was
+              only a frame-busting script, and attackers got around it. The
+              reliable defence is the server header shown below.
+            </p>
+
+        </section>
+      <div class="lab-layout">
+        <div class="lab-content">
+          <section class="card click-playground" id="try-it">
+
+            <div class="playground-heading">
+              <div>
+                <span class="eyebrow">Vulnerability discovery</span>
+                <h2>See how the attack happens</h2>
+              </div>
+              <div class="sw">
+              <button data-mode="vulnerable" class="on">
+                Vulnerable
+              </button>
+              <button data-mode="fixed">
+                Fixed
+              </button>
+            </div>
+            </div>
+            <div class="trap">
+              <div class="trap-bar">
+                <i></i><i></i><i></i>
+                <span>evil.example/gift</span>
+              </div>
+
+              <div class="trap-body">
+
+                <div class="gift-art" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="8" width="18" height="4" rx="1"/>
+                    <path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>
+                  </svg>
+                </div>
+
+                <h3 class="gift-title">Claim your free gift!</h3>
+
+                <p class="gift-sub">
+                  Your gift is waiting for you.
+                </p>
+
+                <button class="claim-btn" id="decoy" type="button">
+                  Claim Now!
+                </button>
+
+                <span class="trap-label" id="stage-label">
+                  What the visitor sees
+                </span>
+
+                <iframe id="frame" title="Hidden bank page"></iframe>
+
+                <div class="trap-block" id="stage-block">
+                  The browser blocked the hidden page
+                </div>
+
+              </div>
+            </div>
+
+            <div class="playground-actions">
+              <button class="atk" data-payload="reveal" id="reveal-btn">
+                Reveal layers
+              </button>
+              <button data-reset class="reset-btn">
+                Reset
+              </button>
+            </div>
+
+            <div id="out" class="out" aria-live="polite"></div>
+
+          </section>
+
+          <section class="lab-block" id="vulnerable-code">
+
+            <div class="section-header">
+              <span class="eyebrow">Code analysis</span>
+              <h2>The vulnerable code</h2>
+            </div>
+
+            <div class="code-shell vuln">
+              <div class="code-toolbar">
+                <span>
+                  <span class="dots">
+                    <i></i><i></i><i></i>
+                  </span>
+                  VULNERABLE CODE · Express / JavaScript
+                </span>
+
+                <button class="code-copy" type="button"
+                  aria-label="Copy vulnerable code">
+                  Copy code
+                </button>
+              </div>
+
+              <pre data-hl="5,6">
+                const express = require('express');
+                const app = express();
+
+                app.get('/settings', requireLogin, (req, res) => {
+                  // No X-Frame-Options and no CSP frame-ancestors header
+                  res.send(settingsPageHtml);
+                });
+
+                app.post('/settings/delete-account', requireLogin, (req, res) => {
+                  deleteAccount(req.user);
+                  res.send('Account deleted');
+                });
+
+                app.listen(3000);</pre>
+            </div>
+
+            <p>
+              The page is returned without a framing policy.
+              Another site can therefore load it inside an invisible
+              iframe and place it over a misleading button.
+            </p>
+
+          </section>
+
+          <section class="lab-block" id="the-fix">
+
+            <div class="section-header">
+              <span class="eyebrow">Remediation</span>
+              <h2>The fixed code</h2>
+            </div>
+
+            <div class="code-shell safe">
+              <div class="code-toolbar">
+                <span>
+                  <span class="dots">
+                    <i></i><i></i><i></i>
+                  </span>
+                  SECURE CODE · Express / JavaScript
+                </span>
+
+                <button class="code-copy" type="button"
+                  aria-label="Copy secure code">
+                  Copy code
+                </button>
+              </div>
+
+              <pre class="fix" data-hl="5, 6">
+                const express = require('express');
+                const app = express();
+
+                app.get('/settings', requireLogin, (req, res) => {
+                  res.set('Content-Security-Policy', "frame-ancestors 'self'");
+                  res.set('X-Frame-Options', 'SAMEORIGIN');
+                  res.send(settingsPageHtml);
+                });
+
+                app.post('/settings/delete-account', requireLogin, (req, res) => {
+                  deleteAccount(req.user);
+                  res.send('Account deleted');
+                });
+
+                app.listen(3000);
+              </pre>
+            </div>
+
+            <p>
+              These headers restrict which sites are allowed to embed
+              the page. The simulation demonstrates this browser
+              decision; a real application must send the headers
+              from its server.
+            </p>
+
+          </section>
+
+          <section class="lab-block" id="sources">
+
+            <div class="section-header">
+              <span class="eyebrow">References</span>
+              <h2>Sources</h2>
+            </div>
+
+            <ul class="sources">
+              <li>
+                <a href="https://cwe.mitre.org/data/definitions/1021.html">
+                  <em>MITRE CWE-1021</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html">
+                  <em>OWASP Clickjacking Defense Cheat Sheet</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors">
+                  <em>MDN: CSP frame-ancestors</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://owasp.org/Top10/A04_2021-Insecure_Design/">
+                  <em>OWASP Top 10: A04 Insecure Design</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://www.theregister.com/2009/02/13/twitter_clickjack_attack/">
+                  <em>The Register: Twitter clickjacking attack (2009)</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://blog.twitter.com/2009/clickjacking-blocked">
+                  <em>Twitter blog: Clickjacking blocked (2009)</em>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://en.wikipedia.org/wiki/Clickjacking">
+                  <em>Wikipedia: Clickjacking</em>
+                </a>
+              </li>
+            </ul>
+
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="foot">
+        <p class="footer-kicker">
+          42 Irbid · Cybersecurity Final Project · November 2026
+        </p>
+
+        <p>
+          <b>IWSS — Interactive Web Security Sandbox</b>
+        </p>
+
+        <p>
+          Team: raajloun, aal_ness, sal-fara, ahalshou, aabtah.
+        </p>
+
+        <p>
+          Educational simulations only. No real systems are targeted.
+        </p>
+      </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/ui.js"></script>
+    <script src="../assets/js/clickjacking.js"></script>
+
+  </body>
+</html>
